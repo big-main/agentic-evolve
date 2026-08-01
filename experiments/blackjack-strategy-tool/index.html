@@ -1,0 +1,733 @@
+<title>Basic Strategy — 4–8 Deck</title>
+<style>
+/* ─ tokens ───────────────────────────────────────────────────────────── */
+:root{
+  --ground:#0A120E; --surface:#111C16; --raised:#18261F; --sunken:#0D1712;
+  --ink:#E8F0EA; --ink-2:rgba(232,240,234,.62); --ink-3:rgba(232,240,234,.38);
+  --line:rgba(232,240,234,.10); --line-2:rgba(232,240,234,.18);
+  --brass:#C9A227;
+  --a-H:#EF5B5E; --a-S:#22B573; --a-D:#4A9AEF; --a-P:#E0A81E; --a-R:#95A1AC;
+  --on-action:#08110C;
+  --r-sm:8px; --r-md:12px; --r-lg:18px;
+  --shadow:0 18px 40px -24px rgba(0,0,0,.9);
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --ground:#EDF1EA; --surface:#FFFFFF; --raised:#F5F8F2; --sunken:#E4EADF;
+    --ink:#0E1A13; --ink-2:rgba(14,26,19,.66); --ink-3:rgba(14,26,19,.42);
+    --line:rgba(14,26,19,.12); --line-2:rgba(14,26,19,.22);
+    --brass:#8A6D12;
+    --a-H:#E0393D; --a-S:#12915A; --a-D:#2C7FDA; --a-P:#C08A00; --a-R:#75818C;
+    --on-action:#FFFFFF;
+    --shadow:0 14px 32px -22px rgba(14,26,19,.45);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0A120E; --surface:#111C16; --raised:#18261F; --sunken:#0D1712;
+  --ink:#E8F0EA; --ink-2:rgba(232,240,234,.62); --ink-3:rgba(232,240,234,.38);
+  --line:rgba(232,240,234,.10); --line-2:rgba(232,240,234,.18);
+  --brass:#C9A227;
+  --a-H:#EF5B5E; --a-S:#22B573; --a-D:#4A9AEF; --a-P:#E0A81E; --a-R:#95A1AC;
+  --on-action:#08110C;
+  --shadow:0 18px 40px -24px rgba(0,0,0,.9);
+}
+:root[data-theme="light"]{
+  --ground:#EDF1EA; --surface:#FFFFFF; --raised:#F5F8F2; --sunken:#E4EADF;
+  --ink:#0E1A13; --ink-2:rgba(14,26,19,.66); --ink-3:rgba(14,26,19,.42);
+  --line:rgba(14,26,19,.12); --line-2:rgba(14,26,19,.22);
+  --brass:#8A6D12;
+  --a-H:#E0393D; --a-S:#12915A; --a-D:#2C7FDA; --a-P:#C08A00; --a-R:#75818C;
+  --on-action:#FFFFFF;
+  --shadow:0 14px 32px -22px rgba(14,26,19,.45);
+}
+
+/* ─ base ─────────────────────────────────────────────────────────────── */
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:620px; margin:0 auto; padding:18px 14px 40px; display:flex; flex-direction:column; gap:14px}
+h1,h2,h3{margin:0; text-wrap:balance}
+button{font:inherit; color:inherit; background:none; border:none; padding:0; cursor:pointer}
+:focus-visible{outline:2px solid var(--brass); outline-offset:2px; border-radius:4px}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums}
+.eyebrow{
+  font-size:10px; font-weight:800; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--ink-3);
+}
+.card{
+  background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--r-lg); box-shadow:var(--shadow);
+}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
+
+/* ─ header ───────────────────────────────────────────────────────────── */
+header{display:flex; flex-direction:column; gap:10px; padding:16px}
+.title-row{display:flex; align-items:flex-start; justify-content:space-between; gap:12px}
+h1{font-size:24px; font-weight:800; letter-spacing:-.025em; line-height:1}
+.sub{margin-top:6px; font-size:12px; color:var(--ink-2); max-width:44ch}
+.deckchip{
+  flex-shrink:0; border:1px solid var(--brass); color:var(--brass);
+  border-radius:999px; padding:4px 10px; font-size:10px; font-weight:800; letter-spacing:.1em;
+}
+
+/* ─ rules bar ────────────────────────────────────────────────────────── */
+.rules{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.seg{display:flex; background:var(--sunken); border:1px solid var(--line); border-radius:999px; padding:3px; gap:3px}
+.seg button{
+  padding:6px 12px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:.06em;
+  color:var(--ink-3); transition:background .15s,color .15s;
+}
+.seg button[aria-pressed="true"]{background:var(--ink); color:var(--ground)}
+.seg button:hover[aria-pressed="false"]{color:var(--ink-2)}
+.toggle{
+  display:inline-flex; align-items:center; gap:7px; padding:6px 12px;
+  background:var(--sunken); border:1px solid var(--line); border-radius:999px;
+  font-size:11px; font-weight:800; letter-spacing:.06em; color:var(--ink-3);
+  transition:color .15s,border-color .15s;
+}
+.toggle[aria-pressed="true"]{color:var(--ink); border-color:var(--line-2)}
+.dot{width:8px; height:8px; border-radius:50%; background:var(--line-2); transition:background .15s}
+.toggle[aria-pressed="true"] .dot{background:var(--brass)}
+
+/* ─ verdict ──────────────────────────────────────────────────────────── */
+.verdict{
+  position:sticky; top:0; z-index:40;
+  border-radius:var(--r-lg); padding:14px 16px; overflow:hidden;
+  background:var(--act); color:var(--on-action);
+  box-shadow:var(--shadow);
+}
+.verdict .ctx{
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase;
+  opacity:.72;
+}
+.verdict .call{
+  display:flex; align-items:baseline; gap:10px; margin-top:6px;
+  font-size:32px; font-weight:800; letter-spacing:-.03em; line-height:1;
+}
+.verdict .glyph{
+  font-size:13px; font-weight:800; letter-spacing:.05em;
+  border:1.5px solid currentColor; border-radius:6px; padding:2px 7px; opacity:.75;
+}
+.verdict .why{margin-top:8px; font-size:13px; font-weight:600; max-width:46ch; opacity:.9}
+.verdict .fallback{
+  display:inline-block; margin-top:9px; padding:5px 11px; border-radius:999px;
+  background:var(--on-action); color:var(--act);
+  font-size:11px; font-weight:800; letter-spacing:.02em;
+}
+
+/* ─ pickers ──────────────────────────────────────────────────────────── */
+.panel{padding:14px; display:flex; flex-direction:column; gap:14px}
+.field{display:flex; flex-direction:column; gap:7px}
+.chiprow{display:flex; gap:6px; overflow-x:auto; padding-bottom:3px; scrollbar-width:none}
+.chiprow::-webkit-scrollbar{display:none}
+.chip{
+  flex-shrink:0; padding:9px 13px; border-radius:999px; border:1px solid var(--line);
+  background:var(--raised); color:var(--ink-2);
+  font-size:13px; font-weight:700; letter-spacing:-.01em; white-space:nowrap;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.chip[aria-pressed="true"]{background:var(--ink); color:var(--ground); border-color:var(--ink)}
+.chip:hover[aria-pressed="false"]{border-color:var(--line-2); color:var(--ink)}
+.upcards{display:grid; grid-template-columns:repeat(5,1fr); gap:6px}
+@media (min-width:520px){ .upcards{grid-template-columns:repeat(10,1fr)} }
+.upcard{
+  height:42px; border-radius:var(--r-md); border:1px solid var(--line);
+  background:var(--raised); color:var(--ink-2);
+  font-size:15px; font-weight:800; font-variant-numeric:tabular-nums;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.upcard[aria-pressed="true"]{background:var(--ink); color:var(--ground); border-color:var(--ink)}
+.upcard:hover[aria-pressed="false"]{border-color:var(--line-2); color:var(--ink)}
+
+/* ─ grid ─────────────────────────────────────────────────────────────── */
+.gridwrap{overflow-x:auto; border-radius:var(--r-md); border:1px solid var(--line); background:var(--sunken)}
+table{border-collapse:separate; border-spacing:0; width:100%}
+th,td{padding:0}
+thead th{
+  position:sticky; top:0; z-index:5; background:var(--raised);
+  font-size:11px; font-weight:800; color:var(--ink-2); padding:8px 2px; text-align:center;
+  border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums;
+}
+thead th.corner{
+  left:0; z-index:6; text-align:left; padding-left:10px; min-width:62px;
+  font-size:9px; letter-spacing:.14em; color:var(--ink-3);
+}
+thead th.corner, tbody th{position:sticky; left:0}
+thead th[aria-pressed="true"]{background:var(--ink); color:var(--ground)}
+tbody th{
+  z-index:4; background:var(--raised); text-align:left; padding:4px 10px;
+  font-size:12px; font-weight:800; border-right:1px solid var(--line); white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+}
+tbody tr[data-active="true"] th{background:var(--ink); color:var(--ground)}
+td{padding:2px}
+.cell{
+  display:block; width:100%; min-width:30px; height:29px; border-radius:var(--r-sm);
+  font-size:11px; font-weight:800; letter-spacing:.02em;
+  background:var(--c); color:var(--on-action);
+  transition:transform .12s, box-shadow .12s;
+}
+.cell[aria-pressed="true"]{
+  transform:scale(1.14); box-shadow:0 0 0 2px var(--ground),0 0 0 4px var(--ink); position:relative; z-index:3;
+}
+.cell:hover[aria-pressed="false"]{transform:scale(1.06)}
+th[role="columnheader"]{cursor:pointer}
+
+/* ─ legend & notes ───────────────────────────────────────────────────── */
+.legend{display:flex; flex-wrap:wrap; gap:6px}
+.key{
+  display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 4px;
+  border-radius:999px; border:1px solid var(--line); background:var(--raised);
+  font-size:11px; font-weight:600; color:var(--ink-2);
+}
+.key b{
+  display:grid; place-items:center; width:20px; height:20px; border-radius:50%;
+  background:var(--c); color:var(--on-action); font-size:10px; font-weight:800;
+}
+.note{font-size:11px; line-height:1.5; color:var(--ink-3)}
+
+/* ─ drill ────────────────────────────────────────────────────────────── */
+.drill-hand{
+  display:flex; align-items:baseline; justify-content:center; gap:14px;
+  padding:22px 12px; background:var(--sunken); border-radius:var(--r-md);
+  border:1px solid var(--line); text-align:center;
+}
+.drill-hand .big{font-size:30px; font-weight:800; letter-spacing:-.03em}
+.drill-hand .vs{font-size:11px; font-weight:800; letter-spacing:.16em; color:var(--ink-3)}
+.answers{display:grid; grid-template-columns:repeat(5,1fr); gap:6px}
+.answers button{
+  padding:14px 2px; border-radius:var(--r-md); background:var(--c); color:var(--on-action);
+  font-size:12px; font-weight:800; transition:transform .1s, filter .1s;
+}
+.answers button:hover:not(:disabled){filter:brightness(1.08)}
+.answers button:active:not(:disabled){transform:scale(.96)}
+.answers button:disabled{opacity:.38; cursor:default}
+.feedback{
+  padding:11px 13px; border-radius:var(--r-md); font-size:13px; font-weight:600;
+  border:1px solid var(--line); background:var(--raised); min-height:44px;
+}
+.feedback[data-ok="yes"]{border-color:var(--a-S); color:var(--a-S)}
+.feedback[data-ok="no"]{border-color:var(--a-H); color:var(--a-H)}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.stat{padding:10px 12px; border-radius:var(--r-md); background:var(--raised); border:1px solid var(--line)}
+.stat .v{font-size:19px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums}
+
+/* ─ bankroll ─────────────────────────────────────────────────────────── */
+.money{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.money label{display:flex; flex-direction:column; gap:5px}
+.money input{
+  width:100%; padding:9px 11px; border-radius:var(--r-md);
+  background:var(--sunken); border:1px solid var(--line); color:var(--ink);
+  font-size:15px; font-weight:700; font-family:ui-monospace,Menlo,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.readout{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+.readout div{padding:10px 12px; border-radius:var(--r-md); background:var(--raised); border:1px solid var(--line)}
+.readout .v{font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; letter-spacing:-.02em}
+.warn{
+  margin-top:2px; padding:11px 13px; border-radius:var(--r-md);
+  border:1px solid var(--a-P); color:var(--a-P);
+  font-size:12px; font-weight:600; line-height:1.45;
+}
+
+/* ─ footer ───────────────────────────────────────────────────────────── */
+footer{
+  border-top:1px solid var(--line); padding-top:16px; text-align:center;
+  display:flex; flex-direction:column; gap:8px;
+}
+footer p{margin:0; font-size:11px; line-height:1.55; color:var(--ink-3); max-width:52ch; margin-inline:auto}
+footer b{color:var(--ink-2)}
+
+@media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+</style>
+
+<div class="wrap">
+
+  <header class="card">
+    <div class="title-row">
+      <div>
+        <h1>Basic Strategy</h1>
+        <p class="sub" id="rule-summary"></p>
+      </div>
+      <span class="deckchip">4–8 DECK</span>
+    </div>
+    <div class="rules">
+      <div class="seg" role="group" aria-label="Dealer soft 17 rule">
+        <button type="button" data-rule="h17" data-val="0" aria-pressed="true">S17</button>
+        <button type="button" data-rule="h17" data-val="1" aria-pressed="false">H17</button>
+      </div>
+      <button type="button" class="toggle" data-flag="das" aria-pressed="true"><span class="dot"></span>DAS</button>
+      <button type="button" class="toggle" data-flag="surr" aria-pressed="true"><span class="dot"></span>SURRENDER</button>
+    </div>
+  </header>
+
+  <div class="seg" role="group" aria-label="View" style="align-self:flex-start">
+    <button type="button" data-mode="chart" aria-pressed="true">CHART</button>
+    <button type="button" data-mode="drill" aria-pressed="false">DRILL</button>
+  </div>
+
+  <!-- ═══ CHART ═══ -->
+  <section id="view-chart" style="display:flex; flex-direction:column; gap:14px">
+
+    <div class="verdict" id="verdict" aria-live="polite"></div>
+
+    <div class="card panel">
+      <div class="seg" role="group" aria-label="Hand type" style="align-self:flex-start">
+        <button type="button" data-family="hard" aria-pressed="true">HARD</button>
+        <button type="button" data-family="soft" aria-pressed="false">SOFT</button>
+        <button type="button" data-family="pairs" aria-pressed="false">PAIRS</button>
+      </div>
+
+      <div class="field">
+        <span class="eyebrow">Your hand</span>
+        <div class="chiprow" id="hand-chips" role="group" aria-label="Your hand"></div>
+      </div>
+
+      <div class="field">
+        <span class="eyebrow">Dealer upcard</span>
+        <div class="upcards" id="upcards" role="group" aria-label="Dealer upcard"></div>
+      </div>
+    </div>
+
+    <div class="card panel">
+      <div class="field">
+        <span class="eyebrow" id="grid-caption"></span>
+        <div class="gridwrap"><table id="grid"></table></div>
+        <p class="note">Arrow keys move through the grid. Tap a column header to set the dealer card.</p>
+      </div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+
+  <!-- ═══ DRILL ═══ -->
+  <section id="view-drill" style="display:none; flex-direction:column; gap:14px">
+    <div class="card panel">
+      <span class="eyebrow">Call the play</span>
+      <div class="drill-hand">
+        <div><div class="big mono" id="drill-hand">—</div><div class="eyebrow" style="margin-top:4px" id="drill-family">HAND</div></div>
+        <div class="vs">VS</div>
+        <div><div class="big mono" id="drill-up">—</div><div class="eyebrow" style="margin-top:4px">DEALER</div></div>
+      </div>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback" aria-live="polite">Pick the correct play. Keys: H S D P R.</div>
+      <div class="stats">
+        <div class="stat"><span class="eyebrow">Correct</span><div class="v" id="st-acc">—</div></div>
+        <div class="stat"><span class="eyebrow">Streak</span><div class="v" id="st-streak">0</div></div>
+        <div class="stat"><span class="eyebrow">Best</span><div class="v" id="st-best">0</div></div>
+      </div>
+      <button type="button" class="toggle" id="drill-reset" aria-pressed="false" style="align-self:flex-start"><span class="dot"></span>RESET SCORE</button>
+    </div>
+  </section>
+
+  <!-- ═══ BANKROLL ═══ -->
+  <div class="card panel">
+    <span class="eyebrow">Session guard</span>
+    <div class="money">
+      <label><span class="eyebrow">Bankroll</span><input type="number" id="bank" min="1" step="1" value="19" inputmode="decimal"></label>
+      <label><span class="eyebrow">Table minimum</span><input type="number" id="minbet" min="1" step="1" value="5" inputmode="decimal"></label>
+    </div>
+    <div class="readout">
+      <div><span class="eyebrow">Units</span><div class="v mono" id="ro-units">—</div></div>
+      <div><span class="eyebrow">Stop loss</span><div class="v mono" id="ro-stop">—</div></div>
+      <div><span class="eyebrow">Win goal</span><div class="v mono" id="ro-goal">—</div></div>
+    </div>
+    <div class="warn" id="bank-warn"></div>
+  </div>
+
+  <footer>
+    <p>Education only. Blackjack is negative expectation — perfect basic strategy narrows the house edge to roughly 0.5%, it does not erase it. Never chase losses.</p>
+    <p>If gambling is affecting your life, call <b>1-800-GAMBLER</b> (US) or your local helpline. 21+.</p>
+  </footer>
+</div>
+
+<script>
+"use strict";
+
+/* ══ strategy engine ═══════════════════════════════════════════════════
+   Decisions are computed from the 4–8 deck basic strategy rules rather
+   than stored as a frozen table, so S17/H17, DAS and surrender all
+   produce a correct chart instead of one hardcoded variant.
+   Actions: H hit · S stand · D double · P split · R surrender          */
+
+var UP = [2,3,4,5,6,7,8,9,10,11];          // 11 = ace
+var LABEL = {H:"Hit", S:"Stand", D:"Double", P:"Split", R:"Surrender"};
+var COLOR = {H:"var(--a-H)", S:"var(--a-S)", D:"var(--a-D)", P:"var(--a-P)", R:"var(--a-R)"};
+
+function hardPlay(total, up, r){
+  if (total <= 8)  return "H";
+  if (total === 9)  return (up >= 3 && up <= 6) ? "D" : "H";
+  if (total === 10) return (up <= 9) ? "D" : "H";
+  if (total === 11) return (up <= 10) ? "D" : (r.h17 ? "D" : "H");
+  if (total === 12) return (up >= 4 && up <= 6) ? "S" : "H";
+  if (total <= 16)  return (up <= 6) ? "S" : "H";
+  return "S";
+}
+
+function hardSurrenders(total, up, r){
+  if (!r.surr) return false;
+  if (total === 16 && (up === 9 || up === 10 || up === 11)) return true;
+  if (total === 15 && (up === 10 || (r.h17 && up === 11)))  return true;
+  if (total === 17 && r.h17 && up === 11)                   return true;
+  return false;
+}
+
+function softPlay(total, up, r){    // total 13..21, ace counted as 11
+  if (total <= 14) return (up === 5 || up === 6) ? "D" : "H";
+  if (total <= 16) return (up >= 4 && up <= 6) ? "D" : "H";
+  if (total === 17) return (up >= 3 && up <= 6) ? "D" : "H";
+  if (total === 18){
+    if (up >= (r.h17 ? 2 : 3) && up <= 6) return "D";
+    if (up >= 9) return "H";
+    return "S";
+  }
+  if (total === 19) return (r.h17 && up === 6) ? "D" : "S";
+  return "S";
+}
+
+function pairPlay(card, up, r){     // card 2..11, 10 covers T/J/Q/K
+  if (card === 11) return "P";
+  if (card === 10) return "S";
+  if (card === 9)  return (up === 7 || up === 10 || up === 11) ? "S" : "P";
+  if (card === 8)  return (r.h17 && r.surr && up === 11) ? "R" : "P";
+  if (card === 7)  return (up <= 7) ? "P" : "H";
+  if (card === 6)  return (up >= (r.das ? 2 : 3) && up <= 6) ? "P" : "H";
+  if (card === 5)  return hardPlay(10, up, r);
+  if (card === 4)  return (r.das && (up === 5 || up === 6)) ? "P" : "H";
+  return (up >= (r.das ? 2 : 4) && up <= 7) ? "P" : "H";   // 2,2 and 3,3
+}
+
+/* What to do when the table won't let you take the ideal action. */
+function fallback(family, total, up, act, r){
+  if (act === "R") return "If surrender is off the table: " + LABEL[hardPlay(total, up, r)].toLowerCase() + ".";
+  // Soft 18/19 doubles are stands underneath; every other double is a hit.
+  if (act === "D") return "If you can't double: " + (family === "soft" && total >= 18 ? "stand" : "hit") + ".";
+  if (act === "P"){
+    var totals = {11:"soft 12", 10:"20", 9:"18", 8:"hard 16", 7:"hard 14", 6:"hard 12", 5:"hard 10", 4:"hard 8", 3:"hard 6", 2:"hard 4"};
+    return "If you're out of splits: play it as " + totals[total] + ".";
+  }
+  return "";
+}
+
+/* Short, specific reasoning — no generic filler. */
+function why(family, total, up, act, r){
+  var weak = up >= 2 && up <= 6, upName = up === 11 ? "an ace" : up;
+  if (family === "pairs"){
+    if (total === 11) return "Two soft 12s beat one stiff 12 — and each gets a shot at 21.";
+    if (total === 8)  return "16 is the worst hand at the table. Two hands starting at 8 are worth more than one 16.";
+    if (total === 10) return "20 wins more than two hands starting at 10. Never break it.";
+    if (total === 5)  return "A pair of 5s is a hard 10. Double it instead of splitting into two weak hands.";
+    if (act === "P")  return weak ? "Dealer shows " + upName + " and busts often — get more money on the table." : "Splitting loses less here than playing the pair as one bad total.";
+    if (act === "S")  return "The total is already strong enough; splitting gives that up.";
+    return "The pair plays better as a single total against " + upName + ".";
+  }
+  if (family === "soft"){
+    if (act === "D") return "You can't bust with one card, and " + upName + " busts often. Free upside.";
+    if (act === "S") return total >= 19 ? "Strong pat hand. Take the win rate." : "18 holds up against " + upName + " — hitting it loses more than it gains.";
+    return "18 loses to " + upName + " more often than it wins, and the ace protects you from busting.";
+  }
+  if (act === "R") return "Every option here loses money. Surrender caps the loss at half your bet.";
+  if (act === "D"){
+    if (total === 11) return "The strongest double in the game — one card away from 21.";
+    if (total === 10) return "Any ten-value card makes 20 against a dealer who's behind.";
+    return "Good shot at 18–19 while the dealer is showing a bust card.";
+  }
+  if (act === "S") return total === 12
+    ? "The trap hand: 12 stands only against 4, 5 and 6. Let the dealer bust."
+    : "Dealer shows " + upName + " and busts about 40% of the time. Don't do their work for them.";
+  return weak
+    ? "Your total is too low to stand on even against a weak upcard."
+    : "Dealer shows " + upName + ". A pat hand this low loses — you have to improve.";
+}
+
+/* ══ chart rows ════════════════════════════════════════════════════════ */
+var ROWS = {
+  hard:  [{k:"5–8",v:8},{k:"9",v:9},{k:"10",v:10},{k:"11",v:11},{k:"12",v:12},{k:"13",v:13},
+          {k:"14",v:14},{k:"15",v:15},{k:"16",v:16},{k:"17",v:17},{k:"18+",v:18}],
+  soft:  [{k:"A,2",v:13},{k:"A,3",v:14},{k:"A,4",v:15},{k:"A,5",v:16},{k:"A,6",v:17},
+          {k:"A,7",v:18},{k:"A,8",v:19},{k:"A,9",v:20}],
+  pairs: [{k:"A,A",v:11},{k:"10,10",v:10},{k:"9,9",v:9},{k:"8,8",v:8},{k:"7,7",v:7},
+          {k:"6,6",v:6},{k:"5,5",v:5},{k:"4,4",v:4},{k:"3,3",v:3},{k:"2,2",v:2}]
+};
+var CAPTION = {
+  hard:  "Hard totals — no ace, or ace counted as 1",
+  soft:  "Soft totals — ace counted as 11",
+  pairs: "Pairs — split, or play as a total"
+};
+
+function decide(family, total, up, r){
+  if (family === "pairs") return pairPlay(total, up, r);
+  if (family === "soft")  return softPlay(total, up, r);
+  return hardSurrenders(total, up, r) ? "R" : hardPlay(total, up, r);
+}
+
+/* ══ state ═════════════════════════════════════════════════════════════ */
+var S = {
+  mode:"chart", family:"hard", row:8, up:9,
+  rules:{h17:false, das:true, surr:true},
+  drill:{q:null, right:0, total:0, streak:0, best:0}
+};
+var money = {bank:19, min:5};
+try{
+  var saved = JSON.parse(localStorage.getItem("bjs") || "null");
+  if (saved){
+    if (saved.rules) S.rules = {h17:!!saved.rules.h17, das:!!saved.rules.das, surr:!!saved.rules.surr};
+    if (saved.drill) S.drill = Object.assign(S.drill, {right:saved.drill.right|0, total:saved.drill.total|0, best:saved.drill.best|0});
+    if (saved.money) money = {bank:+saved.money.bank || 19, min:+saved.money.min || 5};
+  }
+}catch(e){}
+
+function save(){
+  try{
+    localStorage.setItem("bjs", JSON.stringify({
+      rules:S.rules,
+      drill:{right:S.drill.right, total:S.drill.total, best:S.drill.best},
+      money:money
+    }));
+  }catch(e){}
+}
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* ══ render: chart ═════════════════════════════════════════════════════ */
+function rowsFor(){ return ROWS[S.family]; }
+function currentRow(){
+  var rs = rowsFor();
+  for (var i=0;i<rs.length;i++) if (rs[i].v === S.row) return rs[i];
+  return rs[0];
+}
+
+function renderVerdict(){
+  var row = currentRow(), act = decide(S.family, row.v, S.up, S.rules);
+  var upTxt = S.up === 11 ? "A" : String(S.up);
+  var fam = S.family === "pairs" ? "PAIR" : S.family.toUpperCase();
+  var fb = fallback(S.family, row.v, S.up, act, S.rules);
+  var v = $("verdict");
+  v.style.setProperty("--act", COLOR[act]);
+  v.innerHTML =
+    '<div class="ctx"><span>' + fam + " " + esc(row.k) + " vs " + upTxt + '</span>' +
+    '<span>Dealer ' + (S.up >= 2 && S.up <= 6 ? "weak" : "strong") + '</span></div>' +
+    '<div class="call"><span>' + LABEL[act] + '</span><span class="glyph">' + act + '</span></div>' +
+    '<p class="why">' + esc(why(S.family, row.v, S.up, act, S.rules)) + '</p>' +
+    (fb ? '<span class="fallback">' + esc(fb) + '</span>' : '');
+}
+
+function renderPickers(){
+  var rs = rowsFor(), h = "";
+  for (var i=0;i<rs.length;i++){
+    h += '<button type="button" class="chip" data-row="' + rs[i].v + '" aria-pressed="' +
+         (rs[i].v === S.row) + '">' + esc(rs[i].k) + '</button>';
+  }
+  $("hand-chips").innerHTML = h;
+
+  h = "";
+  for (var j=0;j<UP.length;j++){
+    var u = UP[j];
+    h += '<button type="button" class="upcard mono" data-up="' + u + '" aria-pressed="' +
+         (u === S.up) + '" aria-label="Dealer ' + (u === 11 ? "ace" : u) + '">' +
+         (u === 11 ? "A" : u) + '</button>';
+  }
+  $("upcards").innerHTML = h;
+}
+
+function renderGrid(){
+  var rs = rowsFor(), h = '<thead><tr><th class="corner" scope="col">YOU</th>';
+  for (var j=0;j<UP.length;j++){
+    var u = UP[j];
+    h += '<th scope="col" role="columnheader" data-up="' + u + '" aria-pressed="' + (u === S.up) +
+         '">' + (u === 11 ? "A" : u) + '</th>';
+  }
+  h += '</tr></thead><tbody>';
+  for (var i=0;i<rs.length;i++){
+    var row = rs[i], on = row.v === S.row;
+    h += '<tr data-active="' + on + '"><th scope="row">' + esc(row.k) + '</th>';
+    for (var k=0;k<UP.length;k++){
+      var u2 = UP[k], a = decide(S.family, row.v, u2, S.rules);
+      h += '<td><button type="button" class="cell" style="--c:' + COLOR[a] + '"' +
+           ' data-row="' + row.v + '" data-up="' + u2 + '"' +
+           ' aria-pressed="' + (on && u2 === S.up) + '"' +
+           ' aria-label="' + esc(row.k) + " versus " + (u2 === 11 ? "ace" : u2) + ": " + LABEL[a] +
+           '">' + a + '</button></td>';
+    }
+    h += '</tr>';
+  }
+  $("grid").innerHTML = h + '</tbody>';
+  $("grid-caption").textContent = CAPTION[S.family];
+}
+
+function renderLegend(){
+  var acts = ["H","S","D","P"];
+  if (S.rules.surr) acts.push("R");
+  var h = "";
+  for (var i=0;i<acts.length;i++){
+    h += '<span class="key"><b style="--c:' + COLOR[acts[i]] + '">' + acts[i] + "</b>" + LABEL[acts[i]] + "</span>";
+  }
+  $("legend").innerHTML = h;
+}
+
+function renderRules(){
+  var r = S.rules;
+  $("rule-summary").textContent =
+    "Dealer " + (r.h17 ? "hits" : "stands on") + " soft 17 · " +
+    (r.das ? "double after split allowed" : "no double after split") + " · " +
+    (r.surr ? "late surrender allowed" : "no surrender") + ".";
+  each("[data-rule='h17']", function(b){
+    b.setAttribute("aria-pressed", String((b.dataset.val === "1") === r.h17));
+  });
+  each("[data-flag]", function(b){ b.setAttribute("aria-pressed", String(!!r[b.dataset.flag])); });
+}
+
+function renderChart(){ renderRules(); renderVerdict(); renderPickers(); renderGrid(); renderLegend(); }
+
+/* ══ render: drill ═════════════════════════════════════════════════════ */
+function newQuestion(){
+  var fams = ["hard","soft","pairs"], f = fams[(Math.random()*3)|0];
+  var rs = ROWS[f], row = rs[(Math.random()*rs.length)|0];
+  S.drill.q = { family:f, row:row, up:UP[(Math.random()*UP.length)|0], answered:false };
+  var q = S.drill.q;
+  $("drill-hand").textContent = q.row.k;
+  $("drill-family").textContent = q.family === "pairs" ? "PAIR" : q.family.toUpperCase();
+  $("drill-up").textContent = q.up === 11 ? "A" : q.up;
+  renderAnswers();
+  $("feedback").removeAttribute("data-ok");
+  $("feedback").textContent = "Pick the correct play. Keys: H S D P R.";
+}
+
+function renderAnswers(){
+  var acts = ["H","S","D","P"];
+  if (S.rules.surr) acts.push("R");
+  var h = "";
+  for (var i=0;i<acts.length;i++){
+    h += '<button type="button" style="--c:' + COLOR[acts[i]] + '" data-answer="' + acts[i] + '">' +
+         LABEL[acts[i]] + "</button>";
+  }
+  $("answers").innerHTML = h;
+}
+
+function answer(pick){
+  var q = S.drill.q;
+  if (!q || q.answered) return;
+  q.answered = true;
+  var correct = decide(q.family, q.row.v, q.up, S.rules);
+  var d = S.drill;
+  d.total++;
+  if (pick === correct){
+    d.right++; d.streak++;
+    if (d.streak > d.best) d.best = d.streak;
+    $("feedback").setAttribute("data-ok","yes");
+    $("feedback").textContent = LABEL[correct] + " — correct.";
+  } else {
+    d.streak = 0;
+    $("feedback").setAttribute("data-ok","no");
+    $("feedback").textContent = "No — " + q.row.k + " vs " + (q.up === 11 ? "A" : q.up) +
+      " is " + LABEL[correct] + ". " + why(q.family, q.row.v, q.up, correct, S.rules);
+  }
+  each("#answers button", function(b){ b.disabled = true; });
+  renderStats();
+  save();
+  setTimeout(newQuestion, pick === correct ? 750 : 2600);
+}
+
+function renderStats(){
+  var d = S.drill;
+  $("st-acc").textContent = d.total ? Math.round(d.right / d.total * 100) + "%" : "—";
+  $("st-streak").textContent = d.streak;
+  $("st-best").textContent = d.best;
+}
+
+/* ══ bankroll ══════════════════════════════════════════════════════════ */
+function renderMoney(){
+  var bank = Math.max(0, +$("bank").value || 0), min = Math.max(1, +$("minbet").value || 1);
+  var units = Math.floor(bank / min);
+  money = {bank:bank, min:min};
+  $("ro-units").textContent = units + (units === 1 ? " bet" : " bets");
+  $("ro-stop").textContent  = "$" + Math.max(0, Math.round(bank * 0.5));
+  $("ro-goal").textContent  = "$" + Math.round(bank * 1.3);
+  var w = $("bank-warn");
+  if (units < 10){
+    w.style.display = "";
+    w.textContent = "A " + units + "-bet bankroll busts on normal losing streaks — a run of " + units +
+      " is common, not unlucky. Flat bet the minimum, never progress, and walk at either line above.";
+  } else {
+    w.style.display = "";
+    w.textContent = "Flat bet one unit. Doubles and splits need a second unit, so keep " +
+      (units - 2) + " bets in reserve and walk at either line above.";
+  }
+  save();
+}
+
+/* ══ helpers ═══════════════════════════════════════════════════════════ */
+function each(sel, fn){ Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+
+function setFamily(f){
+  S.family = f;
+  var rs = rowsFor(), ok = false;
+  for (var i=0;i<rs.length;i++) if (rs[i].v === S.row) ok = true;
+  if (!ok) S.row = rs[Math.min(rs.length - 1, 4)].v;
+  each("[data-family]", function(b){ b.setAttribute("aria-pressed", String(b.dataset.family === f)); });
+  renderChart();
+}
+
+function setMode(m){
+  S.mode = m;
+  each("[data-mode]", function(b){ b.setAttribute("aria-pressed", String(b.dataset.mode === m)); });
+  $("view-chart").style.display = m === "chart" ? "flex" : "none";
+  $("view-drill").style.display = m === "drill" ? "flex" : "none";
+  if (m === "drill" && !S.drill.q) newQuestion();
+}
+
+/* ══ events (delegated — one listener for the whole grid) ═══════════════ */
+document.addEventListener("click", function(e){
+  var t = e.target.closest("[data-row],[data-up],[data-family],[data-mode],[data-rule],[data-flag],[data-answer],#drill-reset");
+  if (!t) return;
+
+  if (t.id === "drill-reset"){ S.drill.right = S.drill.total = S.drill.streak = S.drill.best = 0; renderStats(); save(); return; }
+  if (t.dataset.answer){ answer(t.dataset.answer); return; }
+  if (t.dataset.mode){ setMode(t.dataset.mode); return; }
+  if (t.dataset.family){ setFamily(t.dataset.family); return; }
+  if (t.dataset.rule){ S.rules.h17 = t.dataset.val === "1"; save(); renderChart(); return; }
+  if (t.dataset.flag){ S.rules[t.dataset.flag] = !S.rules[t.dataset.flag]; save(); renderChart(); renderAnswers(); return; }
+
+  if (t.dataset.row) S.row = +t.dataset.row;
+  if (t.dataset.up)  S.up  = +t.dataset.up;
+  renderChart();
+});
+
+document.addEventListener("keydown", function(e){
+  if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+
+  if (S.mode === "drill"){
+    var k = {h:"H", s:"S", d:"D", p:"P", r:"R"}[e.key.toLowerCase()];
+    if (k && (k !== "R" || S.rules.surr)){ e.preventDefault(); answer(k); }
+    return;
+  }
+
+  var rs = rowsFor(), i = 0;
+  for (var n=0;n<rs.length;n++) if (rs[n].v === S.row) i = n;
+  var j = UP.indexOf(S.up), moved = true;
+  switch (e.key){
+    case "ArrowUp":    S.row = rs[Math.max(0, i - 1)].v; break;
+    case "ArrowDown":  S.row = rs[Math.min(rs.length - 1, i + 1)].v; break;
+    case "ArrowLeft":  S.up = UP[Math.max(0, j - 1)]; break;
+    case "ArrowRight": S.up = UP[Math.min(UP.length - 1, j + 1)]; break;
+    default: moved = false;
+  }
+  if (moved){ e.preventDefault(); renderChart(); }
+});
+
+$("bank").addEventListener("input", renderMoney);
+$("minbet").addEventListener("input", renderMoney);
+
+/* ══ boot ══════════════════════════════════════════════════════════════ */
+$("bank").value = money.bank;
+$("minbet").value = money.min;
+renderChart();
+renderStats();
+renderMoney();
+</script>
